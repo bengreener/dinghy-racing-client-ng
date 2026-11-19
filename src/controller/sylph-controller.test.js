@@ -1056,9 +1056,9 @@ describe('when updating the planned laps for a race', () => {
         const model = new SylphModel(httpRootURL, wsRootURL);
         const controller = new SylphController(model);
         const race = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
-        const updateRaceSpy = vi.spyOn(model, 'updateRace');
+        const updateRacePlannedLapsSpy = vi.spyOn(model, 'updateRacePlannedLaps');
         await controller.updateRacePlannedLaps(race, 4);
-        expect(updateRaceSpy).toBeCalledWith(race, race.name, race.plannedStartTime, new Fleet(fleetScorpionHAL, {version: ''}, model), race.duration, 4, race.type, race.startType, race.startTimeOffset);
+        expect(updateRacePlannedLapsSpy).toBeCalledWith(race, 4);
     });
     describe('when race is not provided', () => {
         it('throws error', async () => {

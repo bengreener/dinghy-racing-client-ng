@@ -3348,6 +3348,28 @@ describe('when updating a race', () => {
     // TODO: Test expected parameters are supplied
 });
 
+describe('when updating planned laps for a race', () => {
+    it('calls _update with correct parameters', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const _updateSpy = vi.spyOn(model, '_update').mockImplementation(() => vi.fn());
+        model.updateRacePlannedLaps(new DirectRace(raceScorpionAHAL, {version: '"0"'}, model), 5);
+        
+        expect(_updateSpy).toHaveBeenCalledWith(raceScorpionAHAL._links.self.href + '/updateCourse?plannedLaps=5', {});
+    });
+    it('if race does not exist throws error', async () => {
+        fetch.mockImplementationOnce(() => {
+            return Promise.resolve({
+                ok: false,
+                status: 404, 
+                statusText: 'Not Found'
+            });
+        });
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        await expect(() => model.updateRacePlannedLaps(new DirectRace(raceScorpionAHAL, {version: '"0"'}, model), 5))
+            .rejects.toThrow('HTTP Error: 404 Not Found');
+    });
+});
+
 describe('when setting a scoring abbreviation for an entry', () => {
     it('calls _update with correct parameters', async () => {
         const model = new SylphModel(httpRootURL, wsRootURL);

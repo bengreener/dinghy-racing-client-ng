@@ -1365,6 +1365,18 @@ class SylphModel {
     }
 
     /**
+     * Update planned laps for a race
+     * @param {DirectRace} race
+     * @param {Integer} plannedLaps
+     * @returns {Promise<DirectRace>}
+     * @throws {Error}
+     */
+    async updateRacePlannedLaps(race, plannedLaps) {
+        const result = await this._update(race.url + '/updateCourse?plannedLaps=' + plannedLaps, {});
+        return new DirectRace(result.hal, result.metadata, this);
+    }
+
+    /**
      * Update a fleet with dinghy classes
      * @param {fleet} fleet to be updated
      * @param {String} name of updated fleet

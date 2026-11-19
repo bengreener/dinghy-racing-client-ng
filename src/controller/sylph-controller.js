@@ -595,8 +595,7 @@ class SylphController {
         if (!(Number.isInteger(plannedLaps)) || !(plannedLaps > 0)) {
             throw new InvalidParameter('Number of laps must be a whole number greater than zero.')
         }
-        const fleet = await race.getFleet();
-        return this.model.updateRace(race, race.name, race.plannedStartTime, fleet, race.duration, plannedLaps, race.type, race.startType, race.startTimeOffset);
+        return this.model.updateRacePlannedLaps(race, plannedLaps);
     }
 
     /**

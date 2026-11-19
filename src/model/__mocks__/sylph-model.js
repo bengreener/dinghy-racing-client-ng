@@ -855,6 +855,10 @@ class SylphModel {
     async updateRace(race, name, plannedStartTime, fleet, duration, plannedLaps, type, startType) {
         return new DirectRace({}, {version: ''}, this);
     }
+
+    async updateRacePlannedLaps(race, plannedLaps) {
+        return new DirectRace({}, {version: ''}, this);
+    }
     
     async withdrawEntry(entry) {
         return true; // failure to delete results in an error
