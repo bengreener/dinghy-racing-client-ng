@@ -129,9 +129,10 @@ const dinghiesCollectionHAL = {_embedded: {dinghies: [
 ] }, _links: {self: {href: 'http://localhost:8081/dinghyracing/api/dinghies' }, profile: {href: 'http://localhost:8081/dinghyracing/api/profile/dinghies' }, search: {href: 'http://localhost:8081/dinghyracing/api/dinghies/search' } }, page: {size: 20, totalElements: 5, totalPages: 1, number: 0 } };
 
 const entryChrisMarshall1234ScorpionAHAL = {
-	scoringAbbreviation: null,
+	scoringAbbreviation: '',
 	leadEntryAverageLapTime: 'PT16M40S',
 	sumOfLapTimes: 'PT33M20S',
+	earlyFinish: false,
     onLastLap: false,
     leadEntryLastLapTime: 'PT16M40S',
 	finishedRace: false, 
@@ -147,9 +148,10 @@ const entryChrisMarshall1234ScorpionAHAL = {
 	}
 };
 const entryChrisMarshall1234HandicapAHAL = {
-	scoringAbbreviation: null,
+	scoringAbbreviation: '',
 	leadEntryAverageLapTime: 'PT0M0S',
 	sumOfLapTimes: 'PT0M0S',
+	earlyFinish: false,
     onLastLap: false,
     leadEntryLastLapTime: 'PT0M0S',
 	finishedRace: false, 
@@ -165,9 +167,10 @@ const entryChrisMarshall1234HandicapAHAL = {
 	}
 };
 const entryChrisMarshall1234PursuitAHAL = {
-	scoringAbbreviation: null,
+	scoringAbbreviation: '',
 	leadEntryAverageLapTime: 'PT16M40S',
 	sumOfLapTimes: 'PT33M20S',
+	earlyFinish: false,
     onLastLap: false,
     leadEntryLastLapTime: 'PT16M40S',
 	finishedRace: false, 
@@ -183,8 +186,9 @@ const entryChrisMarshall1234PursuitAHAL = {
 	}
 };
 const entryJillMyer826PursuitAHAL = {
-    scoringAbbreviation: null,
+    scoringAbbreviation: '',
     leadEntryAverageLapTime: 'PT0S',
+	earlyFinish: false,
     finishedRace: false,
     onLastLap: false,
     sumOfLapTimes: 'PT0S',
@@ -201,8 +205,9 @@ const entryJillMyer826PursuitAHAL = {
 	}
 };
 const entryJillMyer826CometAHAL = {
-    scoringAbbreviation: null,
+    scoringAbbreviation: '',
     leadEntryAverageLapTime: 'PT0S',
+	earlyFinish: false,
     finishedRace: false,
     onLastLap: false,
     sumOfLapTimes: 'PT0S',
@@ -219,8 +224,9 @@ const entryJillMyer826CometAHAL = {
 	}
 };
 const entryJillMyer826HandicapAHAL = {
-    scoringAbbreviation: null,
+    scoringAbbreviation: '',
     leadEntryAverageLapTime: 'PT0S',
+	earlyFinish: false,
     finishedRace: false,
     onLastLap: false,
     sumOfLapTimes: 'PT0S',
@@ -237,8 +243,9 @@ const entryJillMyer826HandicapAHAL = {
 	}
 };
 const entryLiuBao2726GraduateAHAL = {
-    scoringAbbreviation: null,
+    scoringAbbreviation: '',
     leadEntryAverageLapTime: 'PT15M43S',
+	earlyFinish: false,
     finishedRace: false,
     onLastLap: false,
     sumOfLapTimes: 'PT31M26S',
@@ -255,8 +262,9 @@ const entryLiuBao2726GraduateAHAL = {
 	}
 };
 const entrySarahPascal6745ScorpionAHAL = {
-	scoringAbbreviation: null,
+	scoringAbbreviation: '',
 	leadEntryAverageLapTime: 'PT0S',
+	earlyFinish: false,
 	sumOfLapTimes: 'PT17M26S',
     onLastLap: false,
     leadEntryLastLapTime: 'PT17M26S',
@@ -273,8 +281,9 @@ const entrySarahPascal6745ScorpionAHAL = {
 	}
 };
 const entrySarahPascal6745HandicapAHAL = {
-	scoringAbbreviation: null,
+	scoringAbbreviation: '',
 	leadEntryAverageLapTime: 'PT0S',
+	earlyFinish: false,
 	sumOfLapTimes: 'PT0M0S',
     onLastLap: false,
     leadEntryLastLapTime: 'PT0M0S',

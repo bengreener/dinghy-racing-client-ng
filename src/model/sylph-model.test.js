@@ -4725,3 +4725,61 @@ describe('when updating the lap total for an entry in a race', () => {
         await expect(() => model.setLapTotal(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model), 2, 2000)).rejects.toThrow('HTTP Error: 404 Not Found');
     });
 });
+
+describe('when finishing an entry', () => {
+    it('calls fetch with the address of the resource', async () => {
+        const fetchSpy = fetch.mockImplementationOnce(() => {
+            return Promise.resolve({
+                ok: true,
+                status: 200, headers: new Headers([['Content-Type', 'application/hal+json'], ['ETag', '"0"']]),
+                json: () => Promise.resolve(entryChrisMarshall1234ScorpionAHAL)
+            });
+        });
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const promise = model.finishEntry(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model));
+        const result = await promise;
+        expect(promise).toBeInstanceOf(Promise);
+        expect(result).toEqual({hal: entryChrisMarshall1234ScorpionAHAL, metadata: {version: '"0"'}, model: model});
+        expect(fetchSpy).toHaveBeenCalledWith(entryChrisMarshall1234ScorpionAHAL._links.self.href + '/finishEntry', {method: 'PATCH', headers: {'Content-Type': 'application/json', 'Accept': 'application/hal+json'}, body: JSON.stringify({})});
+    });
+    it('throws an error when finishing the entry fails', async () => {
+        fetch.mockImplementationOnce(() => {
+            return Promise.resolve({
+                ok: false,
+                status: 404, 
+                statusText: 'Not Found'
+            });
+        });
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        await expect(() => model.finishEntry(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model), 1000)).rejects.toThrow('HTTP Error: 404 Not Found');
+    });
+});
+
+describe('when unfinishing an entry', () => {
+    it('calls fetch with the address of the resource and a body containing the lap time divided by 1000', async () => {
+        const fetchSpy = fetch.mockImplementationOnce(() => {
+            return Promise.resolve({
+                ok: true,
+                status: 200, headers: new Headers([['Content-Type', 'application/hal+json'], ['ETag', '"0"']]),
+                json: () => Promise.resolve(entryChrisMarshall1234ScorpionAHAL)
+            });
+        });
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const promise = model.unfinishEntry(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model));
+        const result = await promise;
+        expect(promise).toBeInstanceOf(Promise);
+        expect(result).toEqual({hal: entryChrisMarshall1234ScorpionAHAL, metadata: {version: '"0"'}, model: model});
+        expect(fetchSpy).toHaveBeenCalledWith(entryChrisMarshall1234ScorpionAHAL._links.self.href + '/finishEntry', {method: 'PATCH', headers: {'Content-Type': 'application/json', 'Accept': 'application/hal+json'}, body: JSON.stringify({})});
+    });
+    it('throws an error when lap update fails', async () => {
+        fetch.mockImplementationOnce(() => {
+            return Promise.resolve({
+                ok: false,
+                status: 404, 
+                statusText: 'Not Found'
+            });
+        });
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        await expect(() => model.unfinishEntry(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model), 1000)).rejects.toThrow('HTTP Error: 404 Not Found');
+    });
+});

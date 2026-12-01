@@ -61,6 +61,7 @@ class SylphModel {
         this.createDinghyClass = this.createDinghyClass.bind(this);
         this.createFleet = this.createFleet.bind(this);
         this.createRace = this.createRace.bind(this);
+        this.finishEntry = this.finishEntry.bind(this);
         this.getCollection = this.getCollection.bind(this);
         this.getCompetitor = this.getCompetitor.bind(this);
         this.getCompetitorByName = this.getCompetitorByName.bind(this);
@@ -98,6 +99,7 @@ class SylphModel {
         this.setLapTotal = this.setLapTotal.bind(this);
         this.setScoringAbbreviation = this.setScoringAbbreviation.bind(this);
         this.signUpToRace = this.signUpToRace.bind(this);
+        this.unfinishEntry = this.unfinishEntry.bind(this);
         this.updateCompetitor = this.updateCompetitor.bind(this);
         this.updateDinghyClass = this.updateDinghyClass.bind(this);
         this.updateEntry = this.updateEntry.bind(this);
@@ -1147,6 +1149,28 @@ class SylphModel {
     async signUpToEmbeddedRace(embeddedRace, entry) {
         const result = await this._update(embeddedRace.url + '/signUp?entry=' + entry.url);
         return new EmbeddedRace(result.hal, result.metadata, this);
+    }
+
+    /**
+     * Set an entry as having finished the race even though it has not sailed the set course.
+     * This allows a club to finish tail enders early to meet time constraints for race durations.
+     * @param {Entry} entry
+     * @returns {Promise<Entry>}
+     */
+    async finishEntry(entry) {
+        const result = await this._update(entry.url + '/finishEntry', {});
+        return new Entry(result.hal, result.metadata, this);
+    }
+
+    /**
+     * Set an entry as having finished the race even though it has not sailed the set course.
+     * This allows a club to finish tail enders early to meet time constraints for race durations.
+     * @param {Entry} entry
+     * @returns {Promise<Entry>}
+     */
+    async unfinishEntry(entry) {
+        const result = await this._update(entry.url + '/unfinishEntry', {});
+        return new Entry(result.hal, result.metadata, this);
     }
 
     /**

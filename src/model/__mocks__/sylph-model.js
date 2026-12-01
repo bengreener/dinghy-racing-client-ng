@@ -765,6 +765,14 @@ class SylphModel {
     async signUpToEmbeddedRace(embeddedRace, entry) {
         return embeddedRace;
     }
+    
+    async finishEntry(entry) {
+        return entry;
+    }
+
+    async unfinishEntry(entry) {
+        return entry;
+    }
 
     unregisterCompetitorCreationCallback(callback) {
         this.#competitorCreationCallbacks.delete(callback);

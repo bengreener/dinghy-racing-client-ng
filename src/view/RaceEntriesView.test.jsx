@@ -23,7 +23,6 @@ import { httpRootURL, wsRootURL, raceGraduateAHAL, raceScorpionAHAL, entryChrisM
     signedUpChrisMarshallDinghy1234PursuitAHAL, signedUpJillMyerDinghy826PursuitAHAL, signedUpSarahPascalDinghy6745ScorpionAHAL,
     competitorChrisMarshallHAL
 } from '../model/__mocks__/test-data';
-import DinghyRacingController from '../controller/sylph-controller';
 import Collection from '../model/collection';
 import Entry from '../model/entry';
 import Lap from '../model/lap';
@@ -45,8 +44,9 @@ afterEach(() => {
 
 it('renders', async () => {
     const model = new SylphModel(httpRootURL, wsRootURL);
+    const controller = new SylphController(model);
     await act(async () => {
-        render(<RaceEntriesView model={model} races={[new DirectRace(raceScorpionAHAL, {version: '"0"'}, model)]} />);
+        render(<RaceEntriesView model={model} controller={controller} races={[new DirectRace(raceScorpionAHAL, {version: '"0"'}, model)]} />);
     });
     expect(screen.getByRole('button', {name: /by sail number/i})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: /by class & sail number/i})).toBeInTheDocument();
@@ -59,10 +59,11 @@ it('renders', async () => {
 });
 it('displays entries for selected races', async () => {
     const model = new SylphModel(httpRootURL, wsRootURL);
+    const controller = new SylphController(model);
     const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
     const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
     await act(async () => {
-        render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+        render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
     });
     const entry1 = await screen.findByRole('status', {name: (content, node) => node.textContent === '1234'});
     const entry2 = await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'});
@@ -75,10 +76,11 @@ describe('when entries cannot be loaded for a selected race', () => {
     it('displays an error message', async () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(model, 'getEntriesByRace').mockImplementation(async () => {throw new Error('Oops!')});
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
         });
         const errorMessage = screen.getByText(/Unable to load entries oops!/i);
         expect(errorMessage).toBeInTheDocument();
@@ -86,16 +88,17 @@ describe('when entries cannot be loaded for a selected race', () => {
     it('clears the error message when entries are successfully loaded', async () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(model, 'getEntriesByRace').mockImplementationOnce(async () => {throw new Error('Oops!')});
         let renderResult;
         await act(async () => {
-            renderResult = render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+            renderResult = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
         });
         let errorMessage = screen.getByText(/Unable to load entries oops!/i);
         expect(errorMessage).toBeInTheDocument();
         await act(async () => {
-            renderResult.rerender(<RaceEntriesView races={[raceScorpionA]} />, model);
+            renderResult.rerender(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />, model);
         });
         errorMessage = screen.queryByText(/Unable to load entries oops!/i);
         expect(errorMessage).not.toBeInTheDocument();
@@ -105,10 +108,11 @@ describe('when sorting entries', () => {
     it('sorts by the sailnumber', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
         });
         const sortBySailNumber = screen.getByRole('button', {'name': /by sail number/i});
         await user.click(sortBySailNumber);
@@ -120,10 +124,11 @@ describe('when sorting entries', () => {
     it('sorts by the dinghy class and sail number', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
         });
         const sortByClassAndSailNumber = screen.getByRole('button', {'name': /by class & sail number/i});
         await user.click(sortByClassAndSailNumber);
@@ -135,10 +140,11 @@ describe('when sorting entries', () => {
     it('sorts by the number of laps and then by the time to complete the last lap in descending order', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
         });
         const sortByLapTimeButton = screen.getByRole('button', {'name': /by lap time/i});
         await user.click(sortByLapTimeButton);
@@ -150,10 +156,11 @@ describe('when sorting entries', () => {
     it('sorts by estimation of next lap finish time', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
         });
         const sortByForecast = screen.getByRole('button', {'name': /by forecast/i});
         await user.click(sortByForecast);
@@ -165,6 +172,7 @@ describe('when sorting entries', () => {
     it('enables resorting by the same value after entries have been updated', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(model, 'getEntriesByRace').mockImplementation(async (url) => {
             const entryCollection = [
@@ -212,7 +220,7 @@ describe('when sorting entries', () => {
             return new Collection(lapsCollection, {size: 20,totalElements: lapsCollection.length, totalPages: 0,number: 0});
         });
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
         });
         const sortByLapTimeButton = screen.getByRole('button', {'name': /by lap time/i});
         await user.click(sortByLapTimeButton);
@@ -231,9 +239,10 @@ describe('when sorting entries', () => {
         it('sorts by position in ascending order', async () => {
             const user = userEvent.setup();
             const model = new SylphModel(httpRootURL, wsRootURL);
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             await act(async () => {
-                render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             const sortByPositionButton = screen.getByRole('button', {'name': /by position/i});
             await user.click(sortByPositionButton);
@@ -244,6 +253,7 @@ describe('when sorting entries', () => {
         it('sorts entries with a scoring abbreviation below other entries', async ()=> {
             const user = userEvent.setup();
             const model = new SylphModel(httpRootURL, wsRootURL);
+            const controller = new SylphController(model);
             vi.spyOn(model, 'getEntriesByRace').mockImplementation(async (url) => {
                 const entryCollection = [
                     new Entry({...entryChrisMarshall1234ScorpionAHAL, leadEntryAverageLapTime: 'PT5M12.568S', sumOfLapTimes: 'PT5M12.568S', correctedTime: 'PT4M59.681S', leadEntryLastLapTime: 'PT5M12.568S', scoringAbbreviation: 'DSQ'}, {version: '"0"'}, model),
@@ -253,7 +263,7 @@ describe('when sorting entries', () => {
             });
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             await act(async () => {
-                render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             const sortByPositionButton = screen.getByRole('button', {'name': /by position/i});
             await user.click(sortByPositionButton);
@@ -265,13 +275,14 @@ describe('when sorting entries', () => {
     it('clears fast grouping from entries', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         vi.spyOn(model, 'getLaps').mockImplementation(async (url) => {
             return new Collection([], {size: 20,totalElements: 0, totalPages: 0,number: 0});
         });
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
         });
         // fast group entries
         let entry = (await screen.findByText((content, node) => /^Scorpion6745Sarah Pascal2 OCSDNCDNSDNFDSQRET$/.test(node.textContent) && node.classList.contains('race-entry-view')));
@@ -293,12 +304,13 @@ describe('when fast grouping entries', () => {
     it('moves first entry selected for fast group to top of entries list', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         vi.spyOn(model, 'getLaps').mockImplementation(async (url) => {
             return new Collection([], {size: 20,totalElements: 0, totalPages: 0,number: 0});
         })
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
         });
         let entry = await screen.findByText((content, node) => /^Scorpion6745Sarah Pascal2 OCSDNCDNSDNFDSQRET$/.test(node.textContent) && node.classList.contains('race-entry-view'));
         const onFastGroupButton = within(entry).getByRole('checkbox');
@@ -310,11 +322,12 @@ describe('when fast grouping entries', () => {
     it('displays entries not fast grouped in the same order as before an entry was fast grouped', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         const raceCometA = new DirectRace(raceCometAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceCometA, raceGraduateA, raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceCometA, raceGraduateA, raceScorpionA]} />);
         });
         // sort entries
         const sortByLapTimeButton = screen.getByRole('button', {name: /by lap time/i});
@@ -332,10 +345,11 @@ describe('when fast grouping entries', () => {
     it('shows entries in order selected with first entry selected at the top', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceGraduateA, raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceGraduateA, raceScorpionA]} />);
         });
         let entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'})).parentElement.parentElement.parentElement;
         let onFastGroupButton = within(entry).getByRole('checkbox');
@@ -354,10 +368,11 @@ describe('when fast grouping entries', () => {
     it('shows entries as fast group selected', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
         });
         // fast group entries
         let entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'})).parentElement.parentElement.parentElement;
@@ -374,6 +389,7 @@ describe('when fast grouping entries', () => {
     it('does not allow an entry with a scoring abbreviation to be fast grouped', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         vi.spyOn(model, 'getEntriesByRace').mockImplementation(async (url) => {
             const entryCollection = [
                 new Entry({...entryChrisMarshall1234ScorpionAHAL, leadEntryAverageLapTime: 'PT5M12.568S', sumOfLapTimes: 'PT5M12.568S', correctedTime: 'PT4M59.681S', leadEntryLastLapTime: 'PT5M12.568S', scoringAbbreviation: 'DSQ'}, {version: '"0"'}, model),
@@ -386,7 +402,7 @@ describe('when fast grouping entries', () => {
         });
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
         });
         const entry = (await screen.findByText((content, node) => /^Scorpion1234Chris Marshall1 OCSDNCDNSDNFDSQRET$/.test(node.textContent) && node.classList.contains('race-entry-view'))); // with only one entry RaceEntriesView and RaceEntryView both match test unless additional criteria specified
         const onFastGroupButton = within(entry).getByRole('checkbox');
@@ -399,11 +415,12 @@ describe('when fast grouping entries', () => {
         it('shows fast grouped entries at top of display order', async () => {
             const user = userEvent.setup();
             const model = new SylphModel(httpRootURL, wsRootURL);
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
             let renderResult;
             await act(async () => {
-                renderResult = render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                renderResult = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             // fast group entries
             const entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'})).parentElement.parentElement.parentElement;
@@ -411,7 +428,7 @@ describe('when fast grouping entries', () => {
             await user.click(onFastGroupButton);
             // select additional race
             await act(async () => {
-                renderResult.rerender(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+                renderResult.rerender(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
             });
             const raceEntryViews = document.getElementsByClassName('race-entry-view');
             expect(within(raceEntryViews[0]).getByRole('status', {name: (content, node) => node.textContent === '6745'})).toBeInTheDocument();
@@ -423,11 +440,12 @@ describe('when fast grouping entries', () => {
         it('shows fast grouped entries at top of display order', async () => {
             const user = userEvent.setup();
             const model = new SylphModel(httpRootURL, wsRootURL);
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
             let renderResult;
             await act(async () => {
-                renderResult = render(<RaceEntriesView model={model} races={[raceScorpionA, raceGraduateA]} />);
+                renderResult = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA, raceGraduateA]} />);
             });
             // fast group entries
             let entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '2726'})).parentElement.parentElement.parentElement;
@@ -438,7 +456,7 @@ describe('when fast grouping entries', () => {
             await user.click(onFastGroupButton);
             // deselect race
             await act(async () => {
-                renderResult.rerender(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                renderResult.rerender(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             const raceEntryViews = document.getElementsByClassName('race-entry-view');
             expect(within(raceEntryViews[0]).getByRole('status', {name: (content, node) => node.textContent === '6745'})).toBeInTheDocument();
@@ -450,9 +468,10 @@ describe('when removing an entry from fast group', () => {
     it('moves entry to below fast group', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         await act(async () => {
-            render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
         });
         const entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'})).parentElement.parentElement.parentElement;
         const onFastGroupButton = within(entry).getByRole('checkbox');
@@ -469,13 +488,13 @@ describe('when adding a lap time', () => {
     it('calls controller add lap function with value of time sailed', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
         vi.spyOn(model, 'getClock').mockImplementation(() => {
             return {getElapsedTime: () => 7};
         });
         vi.spyOn(model, 'getLaps').mockImplementation(async (url) => {
             return new Collection([], {size: 20,totalElements: 0, totalPages: 0,number: 0});
         });
-        const controller = new DinghyRacingController(model);
         const addLapSpy = vi.spyOn(controller, 'addLap');
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         await act(async () => {
@@ -497,7 +516,7 @@ describe('when adding a lap time', () => {
         vi.spyOn(model, 'getClock').mockImplementation(() => {
             return {getElapsedTime: () => 312568};
         });
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         await act(async () => {
             render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
@@ -513,7 +532,7 @@ describe('when adding a lap time', () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         vi.spyOn(model, 'getClock').mockImplementation(() => {
             return {getElapsedTime: () => 312568}
         });
@@ -530,7 +549,7 @@ describe('when adding a lap time', () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         vi.spyOn(model, 'getClock').mockImplementation(() => {
             return {getElapsedTime: () => 312568}
         });
@@ -550,7 +569,7 @@ describe('when adding a lap time', () => {
         vi.spyOn(model, 'getClock').mockImplementation(() => {
             return {getElapsedTime: () => 312568};
         });
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'addLap').mockImplementationOnce(async (entry, time) => {throw new Error('Oops!')});
         await act(async () => {
@@ -599,7 +618,7 @@ describe('when removing a lap time', () => {
             let lapsCollection = [new Lap(lap1HAL, {version: '"0"'}, model), new Lap(lap2HAL, {version: '"0"'}, model)];
             return new Collection(lapsCollection, {size: 20,totalElements: lapsCollection.length, totalPages: 0,number: 0});
         });
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'removeLap').mockImplementation(async (entry, lap) => {return entryChrisMarshallDinghy1234});
@@ -617,7 +636,7 @@ describe('when removing a lap time', () => {
     it('displays a message if there is a problem removing the lap time', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'removeLap').mockImplementation(async (entry, time) => {throw new Error('Oops!')});
         render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
@@ -629,7 +648,7 @@ describe('when removing a lap time', () => {
     it('releases entry if there is a problem problem removing the lap time', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'removeLap').mockImplementation(async (entry, time) => {throw new Error('Oops!')});
         render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
@@ -641,7 +660,7 @@ describe('when removing a lap time', () => {
     it('clears error message on success', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'removeLap').mockImplementation(async (entry, time) => {return new Entry}).mockImplementationOnce(async (entry, time) => {throw new Error('Oops!')});
@@ -664,17 +683,17 @@ describe('when updating a lap time', () => {
     it('updates model', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
         const updateLapSpy = vi.spyOn(controller, 'updateLap').mockImplementation(async (entry, time) => {return entryChrisMarshallDinghy1234});
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />).container;
         });
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('33:20');
-        // render updated components
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	    await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '33:20'});
         await user.clear(lapEntryCellInput);
@@ -702,17 +721,17 @@ describe('when updating a lap time', () => {
             let lapsCollection = [new Lap(lap1HAL, {version: '"0"'}, model), new Lap(lap2HAL, {version: '"0"'}, model)];
             return new Collection(lapsCollection, {size: 20,totalElements: lapsCollection.length, totalPages: 0,number: 0});
         });
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'updateLap').mockImplementation(async (entry, time) => {return entryChrisMarshallDinghy1234});
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />).container;
         });
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('34:06');
-        // render updated components
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+        await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '33:20'});
         await user.clear(lapEntryCellInput);
@@ -727,15 +746,16 @@ describe('when updating a lap time', () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'updateLap').mockImplementation(async (entry, time) => {return entryChrisMarshallDinghy1234}).mockImplementation(async (entry, time) => {throw new Error('Oops!')});
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />).container;
         });
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('16:40');
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+        await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '16:40'});
         await user.clear(lapEntryCellInput);
@@ -747,15 +767,16 @@ describe('when updating a lap time', () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'updateLap').mockImplementation(async (entry, time) => {throw new Error('Oops!')});
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />).container;
         });
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('16:40');
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	    await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '16:40'});
         await user.clear(lapEntryCellInput);
@@ -767,23 +788,25 @@ describe('when updating a lap time', () => {
         vi.spyOn(console, 'error').mockImplementation(vi.fn());
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
         vi.spyOn(controller, 'updateLap').mockImplementationOnce(async (entry, time) => {throw new Error('Oops!')});
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />).container;
         });
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('16:40');
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	    await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         let lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '16:40'});
         await user.clear(lapEntryCellInput);
         await user.type(lapEntryCellInput, '00:15');
         await user.keyboard('{Enter}');
         expect(await screen.findByText(/oops/i)).toBeInTheDocument();
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	    await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '16:40'});
         await user.clear(lapEntryCellInput);
@@ -797,14 +820,15 @@ describe('when updating a lap time', () => {
     it('displays an error message when RaceEntryView fails validation of an updated lap time', async () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />).container;
         });
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('16:40');
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	    await user.click(screen.getByText('Edit Lap'));
         // after render perform update
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', {value: '16:40'});
         await user.clear(lapEntryCellInput);
@@ -819,7 +843,7 @@ describe('when setting a scoring abbreviation', () => {
         const model = new SylphModel(httpRootURL, wsRootURL);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const setScoringAbbreviationSpy = vi.spyOn(controller, 'setScoringAbbreviation').mockImplementation(async (entry, scoringAbbreviation) => {return entry});
         await act(async () => {
             render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
@@ -833,7 +857,7 @@ describe('when setting a scoring abbreviation', () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         vi.spyOn(controller, 'setScoringAbbreviation').mockImplementation((entry, scoringAbbreviation) => {throw new Error('Oops!')});
         await act(async () => {
             render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
@@ -847,14 +871,15 @@ describe('when setting a scoring abbreviation', () => {
         const user = userEvent.setup();
         const model = new SylphModel(httpRootURL, wsRootURL);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         vi.spyOn(controller, 'setScoringAbbreviation').mockImplementation((entry, scoringAbbreviation) => {throw new Error('Oops!')});
+        let raceEntriesViewContainer;
         await act(async () => {
-            render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
+            raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />).container;
         });
         const selectSA = screen.getAllByRole('combobox')[0];
         await user.selectOptions(selectSA, 'DNS');
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement.parentElement;
+        const raceEntryView = raceEntriesViewContainer.getElementsByClassName('race-entry-view')[0];
         expect(raceEntryView.getAttribute('class')).not.toMatch(/disabled/i);
     });
     it('clears error message on success', async () => {
@@ -863,7 +888,7 @@ describe('when setting a scoring abbreviation', () => {
         const model = new SylphModel(httpRootURL, wsRootURL);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         vi.spyOn(controller, 'setScoringAbbreviation').mockImplementation((entry, scoringAbbreviation) => {return entryChrisMarshallDinghy1234}).mockImplementationOnce((entry, scoringAbbreviation) => {throw new Error('Oops!')});
         await act(async () => {
             render(<RaceEntriesView model={model} controller={controller}races={[raceScorpionA]} />);
@@ -884,7 +909,7 @@ describe('when user drags and drops an entry to a new position', () => {
     it('updates the display order to show the subject entry in the position above the target entry', async () => {
         const model = new SylphModel(httpRootURL, wsRootURL);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         vi.spyOn(controller, 'updateEntryPosition').mockImplementation((entry, newPosition) => {return Promise.resolve({'success': true})});
         await act(async () => {
             render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
@@ -921,7 +946,7 @@ describe('when user drags and drops an entry to a new position', () => {
                     }
                     return new Collection(signedUpCollection, {size: 20,totalElements: signedUpCollection.length, totalPages: 0,number: 0});
                 });
-                const controller = new DinghyRacingController(model);
+                const controller = new SylphController(model);
                 const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
                 const entryChrisMarshallPursuitA1234 = new Entry(entryChrisMarshall1234PursuitAHAL, {version: '"0"'}, model);
                 const setUpdateEntryPositionSpy = vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {return });
@@ -948,7 +973,7 @@ describe('when user drags and drops an entry to a new position', () => {
         describe('when dropped on a target entry in a different race that has a position', () => {
             it('does not update subject entry race position', async () => {
                 const model = new SylphModel(httpRootURL, wsRootURL);
-                const controller = new DinghyRacingController(model);
+                const controller = new SylphController(model);
                 const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
                 const racePursuitB = new DirectRace({...racePursuitAHAL, name: 'Pursuit B', _links:{
                     self:{href:'http://localhost:8081/dinghyracing/api/directRaces/10'},
@@ -1035,7 +1060,7 @@ describe('when user drags and drops an entry to a new position', () => {
                         }
                         return new Collection(signedUpCollection, {size: 20,totalElements: signedUpCollection.length, totalPages: 0,number: 0});
                     });
-                    const controller = new DinghyRacingController(model);
+                    const controller = new SylphController(model);
                     const setUpdateEntryPositionSpy = vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {return signedUpChrisMarshallDinghy1234PursuitAHAL});
                     const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
                     await act(async () => {
@@ -1070,7 +1095,7 @@ describe('when user drags and drops an entry to a new position', () => {
                         }
                         return new Collection(signedUpCollection, {size: 20,totalElements: signedUpCollection.length, totalPages: 0,number: 0});
                     });
-                    const controller = new DinghyRacingController(model);
+                    const controller = new SylphController(model);
                     const setUpdateEntryPositionSpy = vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {return signedUpChrisMarshallDinghy1234PursuitAHAL});
                     const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
                     await act(async () => {
@@ -1109,7 +1134,7 @@ describe('when user drags and drops an entry to a new position', () => {
                     return new Collection(signedUpCollection, {size: 20,totalElements: signedUpCollection.length, totalPages: 0,number: 0});
                 });
                 const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
-                const controller = new DinghyRacingController(model);
+                const controller = new SylphController(model);
                 vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {throw new Error('Any old nonsense')});
                 await act(async () => {
                     render(<RaceEntriesView model={model} controller={controller} races={[racePursuitA]} />);
@@ -1148,16 +1173,17 @@ describe('when user drags and drops an entry to a new position', () => {
                     return new Collection(signedUpCollection, {size: 20,totalElements: signedUpCollection.length, totalPages: 0,number: 0});
                 });
                 const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
-                const controller = new DinghyRacingController(model);
+                const controller = new SylphController(model);
                 vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {throw new Error('Any old nonsense')});
+                let raceEntriesViewContainer;
                 await act(async () => {
-                    render(<RaceEntriesView model={model} controller={controller} races={[racePursuitA]} />);
+                    raceEntriesViewContainer = render(<RaceEntriesView model={model} controller={controller} races={[racePursuitA]} />).container;
                 });
                 // sort by position to avoid position check error when dragging
                 const sortByPositionButton = screen.getByRole('button', {'name': /by position/i});
                 await user.click(sortByPositionButton);
-                const rev1 = screen.getByText(/chris marshall/i).parentElement.parentElement.parentElement;
-                const rev2 = screen.getByText(/jill myer/i).parentElement.parentElement.parentElement;
+                const rev1 = screen.getByText(/chris marshall/i).parentElement.parentElement.parentElement.parentElement;
+                const rev2 = screen.getByText(/jill myer/i).parentElement.parentElement.parentElement.parentElement;
                 const dataTransferObject = {
                     data: new Map(), 
                     setData(key, value) {this.data.set(key, value)},
@@ -1185,7 +1211,7 @@ describe('when user drags and drops an entry to a new position', () => {
                     return new Collection(signedUpCollection, {size: 20,totalElements: signedUpCollection.length, totalPages: 0,number: 0});
                 });
                 const racePursuitA = new DirectRace(racePursuitAHAL, {version: '"0"'}, model);
-                const controller = new DinghyRacingController(model);
+                const controller = new SylphController(model);
                 vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {return entryChrisMarshall1234PursuitAHAL}).mockImplementationOnce(async (entry, newPosition) => {throw new Error('Any old nonsense')});
                 await act(async () => {
                     render(<RaceEntriesView model={model} controller={controller} races={[racePursuitA]} />);
@@ -1220,7 +1246,7 @@ describe('when user drags and drops an entry to a new position', () => {
             it('does not update subject entry race position', async () => {
                 const user = userEvent.setup();
                 const model = new SylphModel(httpRootURL, wsRootURL);
-                const controller = new DinghyRacingController(model);
+                const controller = new SylphController(model);
                 const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
                 const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
                 const setUpdateEntryPositionSpy = vi.spyOn(controller, 'updateEntryPosition').mockImplementation((entry, newPosition) => {return Promise.resolve({'success': true})});
@@ -1256,7 +1282,7 @@ describe('when user drags and drops an entry to a new position', () => {
                 ];
                 return new Collection(entryCollection, {size: 20, totalElements: entryCollection.length, totalPages: 0, number: 0});
             });
-            const controller = new DinghyRacingController(model);
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             const entryChrisMarshallDinghy1234 = new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model);
             const setUpdateEntryPositionSpy = vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {return entryChrisMarshallDinghy1234});
@@ -1295,7 +1321,7 @@ describe('when user drags and drops an entry to a new position', () => {
                 return new Collection(entryCollection, {size: 20, totalElements: entryCollection.length, totalPages: 0, number: 0});
             });
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
-            const controller = new DinghyRacingController(model);
+            const controller = new SylphController(model);
             const setUpdateEntryPositionSpy = vi.spyOn(controller, 'updateEntryPosition').mockImplementation(async (entry, newPosition) => {return new Entry({...entryChrisMarshall1234ScorpionAHAL, scoringAbbreviation: 'DSQ'}, {version: '"0"'}, model)});
             await act(async () => {
                 render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
@@ -1324,9 +1350,10 @@ describe('when user drags and drops an entry to a new position', () => {
         it('inserts dropped entry into fast group at location of target and treats dropped entry as fast grouped', async () => {
             const user = userEvent.setup();
             const model = new SylphModel(httpRootURL, wsRootURL);
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             await act(async () => {
-                render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             // select entry into fast group
             const entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'})).parentElement.parentElement.parentElement;
@@ -1355,10 +1382,11 @@ describe('when user drags and drops an entry to a new position', () => {
         it('inserts dropped entry into display at location of target and removes dropped entry from fast group', async () => {
             const user = userEvent.setup();
             const model = new SylphModel(httpRootURL, wsRootURL);
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             const raceGraduateA = new DirectRace(raceGraduateAHAL, {version: '"0"'}, model);
             await act(async () => {
-                render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             // select entry into fast group
             const entry = (await screen.findByRole('status', {name: (content, node) => node.textContent === '6745'})).parentElement.parentElement.parentElement;
@@ -1389,9 +1417,10 @@ describe('when user drags and drops an entry to a new position', () => {
             const model = new SylphModel(httpRootURL, wsRootURL);vi.spyOn(model, 'getLaps').mockImplementation(async (url) => {
                 return new Collection([], {size: 20,totalElements: 0, totalPages: 0,number: 0});
             });
+            const controller = new SylphController(model);
             const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
             await act(async () => {
-                render(<RaceEntriesView model={model} races={[raceScorpionA]} />);
+                render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);
             });
             // select entry into fast group
             let entry = (await screen.findByText((content, node) => /^Scorpion6745Sarah Pascal2 OCSDNCDNSDNFDSQRET$/.test(node.textContent) && node.classList.contains('race-entry-view')));
@@ -1432,7 +1461,7 @@ describe('when refresh button clicked', () => {
         });
         vi.spyOn(model, 'getCompetitor').mockImplementation(async () => {return new Competitor({...competitorChrisMarshallHAL, name: 'Batman'}, '"1"', model)})
             .mockImplementationOnce(async () => {return new Competitor(competitorChrisMarshallHAL, '"0"', model)});
-        const controller = new DinghyRacingController(model);
+        const controller = new SylphController(model);
         const raceScorpionA = new DirectRace(raceScorpionAHAL, {version: '"0"'}, model);
         await act(async () => {
             render(<RaceEntriesView model={model} controller={controller} races={[raceScorpionA]} />);

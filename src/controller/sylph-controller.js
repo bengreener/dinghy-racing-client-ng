@@ -39,6 +39,7 @@ class SylphController {
         this.createFleet = this.createFleet.bind(this);
         this.createRace = this.createRace.bind(this);
         this.downloadRaceResults = this.downloadRaceResults.bind(this);
+        this.finishEntry = this.finishEntry.bind(this);
         this.postponeRace = this.postponeRace.bind(this);
         this.removeLap = this.removeLap.bind(this);
         this.setDropboxAuthorisationCode = this.setDropboxAuthorisationCode.bind(this);
@@ -47,6 +48,7 @@ class SylphController {
         this.signUpToRace = this.signUpToRace.bind(this);
         this.signUpToEmbeddedRace = this.signUpToEmbeddedRace.bind(this);
         this.startRace = this.startRace.bind(this);
+        this.unfinishEntry = this.unfinishEntry.bind(this);
         this.updateCompetitor = this.updateCompetitor.bind(this);
         this.updateDinghyClass = this.updateDinghyClass.bind(this);
         this.updateEntry = this.updateEntry.bind(this);
@@ -628,6 +630,39 @@ class SylphController {
         }
         const signUp = await this.model.getSignedUpToRaceForEntry(embeddedRace, entry);
         return this.model.withdrawEmbeddedSignUp(signUp);
+    }
+
+    /**
+     * Set an entry as having finished the race even though it has not sailed the set course.
+     * This allows a club to finish tail enders early to meet time constraints for race durations.
+     * @param {Entry} Entry
+     * @returns {Promise<Entry>}
+     */
+    async finishEntry(entry) {
+        if (!(entry instanceof Entry)) {
+            throw new MissingParameter('An entry to finish is required.');
+        }
+        if (entry.finishedRace || entry.earlyFinish) {
+            throw new InvalidParameter('Cannot finish an entry that has already finished the race.')
+        }
+        if (entry.scoringAbbreviation) {
+            throw new InvalidParameter('Cannot finish an entry that has a scoring abbreviation.')
+        }
+        return this.model.finishEntry(entry);
+    }
+
+    /**
+     * Set an entry as having finished the race even though it has not sailed the set course.
+     * This allows a club to finish tail enders early to meet time constraints for race durations.
+     */
+    async unfinishEntry(entry) {
+        if (!(entry instanceof Entry)) {
+            throw new MissingParameter('An entry to unfinish is required.');
+        }
+        if (!entry.earlyFinish) {
+            throw new InvalidParameter('Cannot unfinish an entry that has not been finished.');
+        }
+        return this.model.unfinishEntry(entry);
     }
 
     /**

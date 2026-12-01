@@ -1263,4 +1263,73 @@ describe('when setting Dropbox authorisation code', () => {
         await controller.setDropboxAuthorisationCode('somecode45678orother');
         expect(setDropboxAuthorisationCodeSpy).toHaveBeenCalledWith('somecode45678orother');
     });
-})
+});
+
+describe('when finishing an entry', () => {
+    it('returns a promise that resolves to the entry when operation is successful', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        const finishEntrySpy = vi.spyOn(model, 'finishEntry').mockImplementationOnce(() => {return Promise.resolve(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model))});
+        const promise = controller.finishEntry(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model));
+        const result = await promise;
+        expect(promise).toBeInstanceOf(Promise);
+        expect(finishEntrySpy).toBeCalledWith(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model));
+        expect(result).toEqual(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model));
+    });
+    it('throws error when operation is unsuccessful and provides a message explaining the cause of failure', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        vi.spyOn(model, 'finishEntry').mockImplementationOnce(() => {throw new Error('Something went wrong')});
+        await expect(() => controller.finishEntry(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"'}, model))).rejects.toThrowError('Something went wrong');
+    });
+    it('throws error when an entry is not provided', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        await expect(controller.finishEntry(null)).rejects.toThrowError('An entry to finish is required.');
+    });
+    it('throws error if entry has finished race', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        vi.spyOn(model, 'finishEntry');
+        await expect(() => controller.finishEntry(new Entry({...entryChrisMarshall1234ScorpionAHAL, finishedRace: true}, {version: '"0"'}, model))).rejects.toThrowError('Cannot finish an entry that has already finished the race.');
+    });
+    it('throws error if entry has a scoring abbreviation set', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        vi.spyOn(model, 'finishEntry');
+        await expect(() => controller.finishEntry(new Entry({...entryChrisMarshall1234ScorpionAHAL, scoringAbbreviation: 'DNS'}, {version: '"0"'}, model))).rejects.toThrowError('Cannot finish an entry that has a scoring abbreviation.');
+    });
+});
+
+describe('when unfinishing an entry', () => {
+    it('returns a promise that resolves to the entry when operation is successful', async () => {
+        const entryEarlyFinish = {...entryChrisMarshall1234ScorpionAHAL, earlyFinish: true};
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        const unfinishEntrySpy = vi.spyOn(model, 'unfinishEntry').mockImplementationOnce(() => {return Promise.resolve(new Entry(entryEarlyFinish, {version: '"0"'}, model))});
+        const promise = controller.unfinishEntry(new Entry(entryEarlyFinish, {version: '"0"'}, model));
+        const result = await promise;
+        expect(promise).toBeInstanceOf(Promise);
+        expect(unfinishEntrySpy).toBeCalledWith(new Entry(entryEarlyFinish, {version: '"0"'}, model));
+        expect(result).toEqual(new Entry(entryEarlyFinish, {version: '"0"'}, model));
+    });
+    it('throws error when operation is unsuccessful and provides a message explaining the cause of failure', async () => {
+        const entryEarlyFinish = {...entryChrisMarshall1234ScorpionAHAL, earlyFinish: true};
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        vi.spyOn(model, 'unfinishEntry').mockImplementationOnce(() => {throw new Error('Something went wrong')});
+        await expect(() => controller.unfinishEntry(new Entry(entryEarlyFinish, {version: '"0"'}, model))).rejects.toThrowError('Something went wrong');
+    });
+    it('throws error when an entry is not provided', async () => {
+        const entryEarlyFinish = {...entryChrisMarshall1234ScorpionAHAL, earlyFinish: true};
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        await expect(controller.unfinishEntry(null)).rejects.toThrowError('An entry to unfinish is required.');
+    });
+    it('throws error if entry has not been finished', async () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const controller = new SylphController(model);
+        vi.spyOn(model, 'unfinishEntry');
+        await expect(() => controller.unfinishEntry(new Entry({...entryChrisMarshall1234ScorpionAHAL}, {version: '"0"'}, model))).rejects.toThrowError('Cannot unfinish an entry that has not been finished.');
+    });
+});

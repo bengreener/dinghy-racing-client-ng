@@ -218,7 +218,83 @@ describe('when a lap is removed from an entry', () => {
     });
 });
 
-describe('when secondary mouse button is clicked', () => {
+describe('given race has a standard finish when secondary mouse button is clicked', () => {
+    it('displays the context menu with an option to edit the lap time', () => {
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
+            new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
+            new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
+            new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
+            new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
+            new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+            new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
+        );
+        const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} />).container.firstChild;
+        
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+        expect(screen.getByText('Edit Lap')).toBeInTheDocument();
+    });
+});
+
+describe('given race has a chequered flag finish when secondary mouse button is clicked', () => {
+    describe('when handler set for onFinishEntry', () => {
+        it('displays the context menu with an option to edit the lap time and an option to finish the entry', async () => {
+            const onFinishEntrySpy = vi.fn();
+            const model = new SylphModel(httpRootURL, wsRootURL);
+            const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
+                new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
+                new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
+                new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
+                new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
+                new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+                new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
+            );
+            const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} onFinishEntry={onFinishEntrySpy} />).container.firstChild;
+            
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+            expect(screen.getByText('Finish Entry')).toBeInTheDocument();
+        });
+        describe('when finish entry selected from context menu', () => {
+            it('calls onFinishEntry handler with entry', async () => {
+                const user = userEvent.setup({advanceTimers: vi.advanceTimersByTime});
+                const onFinishEntrySpy = vi.fn();
+                const model = new SylphModel(httpRootURL, wsRootURL);
+                const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
+                    new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
+                    new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
+                    new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
+                    new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
+                    new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+                    new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
+                );
+                const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} onFinishEntry={onFinishEntrySpy} />).container.firstChild;
+                fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+                await user.click(screen.getByText('Finish Entry'));
+                expect(onFinishEntrySpy).toHaveBeenCalledWith(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}));
+            });
+        });
+    });
+    describe('when handler not set for onFinishEntry', () => {
+        it('does not show option to finish entry in context menu', async () => {
+            const onFinishEntrySpy = vi.fn();
+            const model = new SylphModel(httpRootURL, wsRootURL);
+            const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
+                new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
+                new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
+                new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
+                new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
+                new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+                new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
+            );
+            const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} />).container.firstChild;
+            
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+            expect(screen.queryByText('Finish Entry')).not.toBeInTheDocument();
+        });
+    });
+});
+
+describe('when edit lap time is selected from context menu', () => {
     describe('when a lap has been recorded for the entry', () => {
         it('accepts a new lap time input in the last field of the row', async () => {
             const user = userEvent.setup({advanceTimers: vi.advanceTimersByTime});
@@ -234,12 +310,9 @@ describe('when secondary mouse button is clicked', () => {
                 ], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
-            render(<RaceEntryView entry={entry} />);
-            const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
-            const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-            await act(async () => {
-                await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
-            });
+            const raceEntryView = render(<RaceEntryView entry={entry} />).container.firstChild;
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	        await user.click(screen.getByText('Edit Lap'));
             const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
             await act(async () => {
                 await user.clear(lapEntryCellInput);
@@ -262,10 +335,10 @@ describe('when secondary mouse button is clicked', () => {
                 new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
-            render(<RaceEntryView entry={entry} addLap={addLapCallback} />);
-            const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
-            await user.pointer({target: raceEntryView, keys: '[MouseRight]'});
-            await user.click(raceEntryView);
+            const raceEntryView = render(<RaceEntryView entry={entry} addLap={addLapCallback} />).container.firstChild;
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	        await user.click(screen.getByText('Edit Lap'));
+            await user.click(raceEntryView.firstChild.firstChild);
             expect(addLapCallback).toBeCalledWith(entry);
         });
     });
@@ -285,10 +358,11 @@ describe('when editing a lap time', () => {
             new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
             new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
         );
-        render(<RaceEntryView entry={entry} addLap={addLapCallback} updateLap={vi.fn()} />);
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
+        const raceEntryView = render(<RaceEntryView entry={entry} addLap={addLapCallback} updateLap={vi.fn()} />).container.firstChild;
         const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+        await user.click(screen.getByText('Edit Lap'));
         await user.click(lapEntryCellOutput);
         expect(addLapCallback).not.toHaveBeenCalled();
     });
@@ -305,10 +379,10 @@ describe('when editing a lap time', () => {
             new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
             new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
         );
-        render(<RaceEntryView entry={entry} updateLap={vi.fn()} removeLap={removeLapCallback} />);
-        const SMScorp1234entry = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
-        const lastCell = within(SMScorp1234entry).getByText('00:06');
-        await user.pointer({target: lastCell, keys: '[MouseRight]'});
+        const raceEntryView = render(<RaceEntryView entry={entry} updateLap={vi.fn()} removeLap={removeLapCallback} />).container.firstChild;
+        const lastCell = within(raceEntryView).getByText('00:06');
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+        await user.click(screen.getByText('Edit Lap'));
         await user.keyboard('{Control>}');
         await user.click(lastCell);
         expect(removeLapCallback).not.toHaveBeenCalled();
@@ -327,12 +401,9 @@ describe('when editing a lap time', () => {
                 new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
-            render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />);
-            const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
-            const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-            await act(async () => {
-                await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
-            });
+            const raceEntryView = render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />).container.firstChild;
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+            await user.click(screen.getByText('Edit Lap'));
             const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
             await act(async () => {
                 await user.clear(lapEntryCellInput);
@@ -356,10 +427,9 @@ describe('when editing a lap time', () => {
             new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
             new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
         );
-        render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />);
-        const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
-        const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-        await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+        const raceEntryView = render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />).container.firstChild;
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+            await user.click(screen.getByText('Edit Lap'));
         
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
         await user.clear(lapEntryCellInput);
@@ -380,12 +450,9 @@ describe('when editing a lap time', () => {
             new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
             new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
         );
-        render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />);
-        const raceEntryView = screen.getByText((content, node) => /Scorpion1234Chris Marshall100:06OCSDNCDNSDNFDSQRET/.test(node.textContent) && node.classList.contains('race-entry-view'));
-        const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-        await act(async () => {
-            user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
-        });
+        const raceEntryView = render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />).container.firstChild;
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	    await user.click(screen.getByText('Edit Lap'));
         const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
         await act(async () => {
             user.clear(lapEntryCellInput);
@@ -410,10 +477,9 @@ describe('when editing a lap time', () => {
                 new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
-            render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />);
-            const raceEntryView = screen.getByText((content, node) => /Scorpion1234Chris Marshall100:06OCSDNCDNSDNFDSQRET/.test(node.textContent) && node.classList.contains('race-entry-view'));
-            const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-            await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+            const raceEntryView = render(<RaceEntryView entry={entry} updateLap={updateLapCallback} />).container.firstChild;
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	        await user.click(screen.getByText('Edit Lap'));
             const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
             await user.clear(lapEntryCellInput);
             await user.type(lapEntryCellInput, '15:53');
@@ -435,10 +501,9 @@ describe('when editing a lap time', () => {
                 new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
-            render(<RaceEntryView entry={entry} updateLap={vi.fn()} />);
-            const raceEntryView = screen.getByText((content, node) => /Scorpion1234Chris Marshall100:06OCSDNCDNSDNFDSQRET/.test(node.textContent) && node.classList.contains('race-entry-view'));
-            const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-            await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
+            const raceEntryView = render(<RaceEntryView entry={entry} updateLap={vi.fn()} />).container.firstChild;
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	        await user.click(screen.getByText('Edit Lap'));
             const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
             await act(async () => {
                 await user.clear(lapEntryCellInput);
@@ -460,12 +525,10 @@ describe('when editing a lap time', () => {
                 new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
-            render(<RaceEntryView entry={entry} updateLap={vi.fn()} showUserMessage={showUserMessage} />);
-            const raceEntryView = screen.getByRole('status', {name: (content, node) => node.textContent === '1234'}).parentElement.parentElement;
+            const raceEntryView = render(<RaceEntryView entry={entry} updateLap={vi.fn()} showUserMessage={showUserMessage} />).container.firstChild;
             const lapEntryCellOutput = within(raceEntryView).getByText('00:06');
-            await act(async () => {
-                await user.pointer({target: lapEntryCellOutput, keys: '[MouseRight]'});
-            });
+            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+	        await user.click(screen.getByText('Edit Lap'));
             const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
             await act(async () => {
                 await user.clear(lapEntryCellInput);
@@ -522,32 +585,25 @@ describe('when user taps row', () => {
 });
 
 describe('when user taps and holds on row', () => {
-    it('accepts a new lap time input in the last field of the row', async () => {
+    it('displays the context menu', async () => {
         const user = userEvent.setup({advanceTimers: vi.advanceTimersByTime});
-        vi.setSystemTime(new Date('2021-10-14T10:45:00Z'));
+        const onFinishEntrySpy = vi.fn();
         const model = new SylphModel(httpRootURL, wsRootURL);
-        const entry = new SynchronousEntry(
+        const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
             new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
             new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
             new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
-            new DirectRace(raceScorpionAHAL, {version: '"0"'}, model),
-            new Collection([new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
+            new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
+            new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
             new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
         );
-        render(<RaceEntryView entry={entry} />);
-        const raceEntryView = screen.getByText((content, node) => /Scorpion1234Chris Marshall100:06OCSDNCDNSDNFDSQRET/.test(node.textContent) && node.classList.contains('race-entry-view')).children[0];
-        await act(async () => {
-            user.pointer({target: raceEntryView, keys: '[TouchA>]'});
-        });
+        const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} onFinishEntry={onFinishEntrySpy} />).container.firstChild;
+        await user.pointer({target: raceEntryView.firstChild.firstChild, keys: '[TouchA>]'});
         await act(async () => {
             vi.advanceTimersByTime(500);
         });
-        const lapEntryCellInput = within(raceEntryView).getByRole('textbox', '00:06');
-        await act(async () => {
-            user.clear(lapEntryCellInput);
-            user.type(lapEntryCellInput, '00:15');
-        });
-        expect(lapEntryCellInput).toHaveValue('00:15');
+        expect(screen.getByText('Edit Lap')).toBeInTheDocument();
+        expect(screen.getByText('Finish Entry')).toBeInTheDocument();
     });
 });
 

@@ -24,6 +24,10 @@ class Entry extends Entity {
         super(hal, metadata, model);
     }
 
+    get earlyFinish() {
+        return this.hal.earlyFinish;
+    }
+
     get finishedRace() {
         return this.hal.finishedRace;
     }
