@@ -272,6 +272,26 @@ describe('given race has a chequered flag finish when secondary mouse button is 
                 await user.click(screen.getByText('Finish Entry'));
                 expect(onFinishEntrySpy).toHaveBeenCalledWith(new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}));
             });
+            describe('when an error is returned from onFinishEntryHandler', () => {
+                it('calls showUserMessage prop with message explaining error', async () => {
+                    const user = userEvent.setup({advanceTimers: vi.advanceTimersByTime});
+                    const onFinishEntrySpy = vi.fn(async () => { throw new Error('Cannot finish an entry early unless race is set to have a chequered flag finish') });
+                    const showUserMessageSpy = vi.fn();
+                    const model = new SylphModel(httpRootURL, wsRootURL);
+                    const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
+                        new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
+                        new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
+                        new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
+                        new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
+                        new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+                        new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
+                    );
+                    const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} onFinishEntry={onFinishEntrySpy} showUserMessage={showUserMessageSpy} />).container.firstChild;
+                    fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+                    await user.click(screen.getByText('Finish Entry'));
+                    expect(showUserMessageSpy).toHaveBeenCalledWith('Cannot finish an entry early unless race is set to have a chequered flag finish');
+                })
+            })
         });
     });
     describe('when handler not set for onFinishEntry', () => {

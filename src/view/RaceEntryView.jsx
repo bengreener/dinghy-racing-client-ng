@@ -146,9 +146,17 @@ function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviat
         }
     }
 
-    function handleFinishEntryClick() {
+    async function handleFinishEntryClick() {
         if(!disabled && onFinishEntry) {
-            onFinishEntry(entry.entry);
+            try {
+                await onFinishEntry(entry.entry);
+            }
+            catch (error) {
+                // advise user input is in wrong format
+                if (showUserMessage) {
+                    showUserMessage(error.message);
+                }
+            }
         }
     }
 
