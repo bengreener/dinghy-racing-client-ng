@@ -4756,7 +4756,7 @@ describe('when finishing an entry', () => {
 });
 
 describe('when unfinishing an entry', () => {
-    it('calls fetch with the address of the resource and a body containing the lap time divided by 1000', async () => {
+    it('calls fetch with the address of the resource', async () => {
         const fetchSpy = fetch.mockImplementationOnce(() => {
             return Promise.resolve({
                 ok: true,
@@ -4769,9 +4769,9 @@ describe('when unfinishing an entry', () => {
         const result = await promise;
         expect(promise).toBeInstanceOf(Promise);
         expect(result).toEqual({hal: entryChrisMarshall1234ScorpionAHAL, metadata: {version: '"0"'}, model: model});
-        expect(fetchSpy).toHaveBeenCalledWith(entryChrisMarshall1234ScorpionAHAL._links.self.href + '/finishEntry', {method: 'PATCH', headers: {'Content-Type': 'application/json', 'Accept': 'application/hal+json'}, body: JSON.stringify({})});
+        expect(fetchSpy).toHaveBeenCalledWith(entryChrisMarshall1234ScorpionAHAL._links.self.href + '/unfinishEntry', {method: 'PATCH', headers: {'Content-Type': 'application/json', 'Accept': 'application/hal+json'}, body: JSON.stringify({})});
     });
-    it('throws an error when lap update fails', async () => {
+    it('throws an error when unfinishing the entry fails', async () => {
         fetch.mockImplementationOnce(() => {
             return Promise.resolve({
                 ok: false,

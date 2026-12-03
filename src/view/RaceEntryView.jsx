@@ -34,7 +34,7 @@ import RaceType from '../model/race-type';
  * @param {function} props.showUserMessage
  * @returns {HTMLTableRowElement}
  */
-function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviation, onRaceEntryDrop, onFastGroup, inFastGroup = false, onFinishEntry, showUserMessage}) {
+function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviation, onRaceEntryDrop, onFastGroup, inFastGroup = false, onFinishEntry, onUnfinishEntry, showUserMessage}) {
     const [editMode, setEditMode] = useState(false);
     const [disabled, setDisabled] = useState(false);
     const [showContextMenu, setShowContextMenu] = useState(false);
@@ -149,12 +149,30 @@ function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviat
     async function handleFinishEntryClick() {
         if(!disabled && onFinishEntry) {
             try {
+                setDisabled(true);
                 await onFinishEntry(entry.entry);
             }
             catch (error) {
                 // advise user input is in wrong format
                 if (showUserMessage) {
                     showUserMessage(error.message);
+                    setDisabled(false);
+                }
+            }
+        }
+    }
+
+    async function handleUnfinishEntryClick() {
+        if(!disabled && onUnfinishEntry) {
+            try {
+                setDisabled(true);
+                await onUnfinishEntry(entry.entry);
+            }
+            catch (error) {
+                // advise user input is in wrong format
+                if (showUserMessage) {
+                    showUserMessage(error.message);
+                    setDisabled(false);
                 }
             }
         }
@@ -361,7 +379,8 @@ function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviat
             </div>
             {showContextMenu && (entry.scoringAbbreviation == '') && <ContextMenu className='context-menu' x={contextMenuCoords.x} y={contextMenuCoords.y} onClose={handleCloseContextMenu} >
                         <li className='context-menu-item' onClick={handleEditLapClick} >Edit Lap</li>
-                        {onFinishEntry && <li className='context-menu-item' onClick={handleFinishEntryClick} >Finish Entry</li>}
+                        {onFinishEntry && (!(entry.earlyFinish || entry.finishedRace)) && <li className='context-menu-item' onClick={handleFinishEntryClick} >Set as Finished</li>}
+                        {onUnfinishEntry && (entry.earlyFinish) && <li className='context-menu-item' onClick={handleUnfinishEntryClick} >Unfinish Entry</li>}
                     </ContextMenu>}
         </div>
     )

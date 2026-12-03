@@ -429,7 +429,11 @@ function RaceEntriesView({ races, controller, model }) {
             if (!entry) return null; // allow for display keys that map to a non existent entry after a race is removed from the selection; fixed by next render
             if (entry.race.type === RaceType.FLEET) {
                 return <RaceEntryView key={key} entry={entry} addLap={addLap}
-                    removeLap={removeLap} updateLap={updateLap} setScoringAbbreviation={setScoringAbbreviation} onRaceEntryDrop={handleRaceEntryDrop} onFastGroup={onFastGroup} inFastGroup={fastGroup.includes(key)} onFinishEntry={controller.finishEntry} showUserMessage={showChildUserMessage} />
+                    removeLap={removeLap} updateLap={updateLap} setScoringAbbreviation={setScoringAbbreviation} onRaceEntryDrop={handleRaceEntryDrop} onFastGroup={onFastGroup} 
+                    inFastGroup={fastGroup.includes(key)} 
+                    onFinishEntry={entry.race.chequeredFlagFinish ? controller.finishEntry : null} 
+                    onUnfinishEntry={entry.race.chequeredFlagFinish ? controller.unfinishEntry : null} 
+                    showUserMessage={showChildUserMessage} />
             }
             else {
                 return <RaceEntryView key={key} entry={entry} addLap={addLap}

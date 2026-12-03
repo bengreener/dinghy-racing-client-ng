@@ -33,6 +33,10 @@ class DirectRace extends Race {
         return this.model.getClock();
     }
 
+    get chequeredFlagFinish() {
+        return this.hal.chequeredFlagFinish;
+    }
+
     get currentStartTime() {
         return new Date(this.plannedStartTime.getTime() + this.model.convertISO8601DurationToMilliseconds(this.hal.startTimeOffset));
     }

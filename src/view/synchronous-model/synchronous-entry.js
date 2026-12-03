@@ -55,6 +55,10 @@ class SynchronousEntry{
         return this.#entry;
     }
 
+    get earlyFinish() {
+        return this.#entry.earlyFinish;
+    }
+    
     get finishedRace() {
         return this.#entry.finishedRace;
     }
