@@ -378,7 +378,7 @@ function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviat
                 {onFastGroup ? <div className='w3-col m1-half w3-padding-small'><input className={'bgis-check'} type='checkbox' onClick={handleFastGroupClick} onChange={handleFastGroupChange} checked={inFastGroup} /></div> : null}
             </div>
             {showContextMenu && (entry.scoringAbbreviation == '') && <ContextMenu className='context-menu' x={contextMenuCoords.x} y={contextMenuCoords.y} onClose={handleCloseContextMenu} >
-                        <li className='context-menu-item' onClick={handleEditLapClick} >Edit Lap</li>
+                        {!(entry.laps.totalElements < 1) && <li className='context-menu-item' onClick={handleEditLapClick} >Edit Lap</li>}
                         {onFinishEntry && (!(entry.earlyFinish || entry.finishedRace || entry.laps.totalElements < 1)) && <li className='context-menu-item' onClick={handleFinishEntryClick} >Set as Finished</li>}
                         {onUnfinishEntry && (entry.earlyFinish) && <li className='context-menu-item' onClick={handleUnfinishEntryClick} >Unfinish Entry</li>}
                     </ContextMenu>}

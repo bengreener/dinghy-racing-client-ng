@@ -226,7 +226,7 @@ describe('given race has a standard finish when secondary mouse button is clicke
             new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
             new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
             new DirectRace(racePursuitAHAL, {version: '"0"'}, model),
-            new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+            new Collection([], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
             new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
         );
         const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} />).container.firstChild;
@@ -402,7 +402,7 @@ describe('given race has a chequered flag finish when secondary mouse button is 
             expect(screen.queryByText('Set as Finished')).not.toBeInTheDocument();
         });
     });
-    describe('entry has not sailed a lap', () => {
+    describe('when entry has not sailed a lap', () => {
         it('does not show option to unfinish entry in context menu', async () => {
             const onFinishEntrySpy = vi.fn();
             const model = new SylphModel(httpRootURL, wsRootURL);
@@ -422,6 +422,24 @@ describe('given race has a chequered flag finish when secondary mouse button is 
     });
 });
 
+describe('when entry has not sailed a lap', () => {
+    it('does not show option to edit a lap time', async () => {
+        const onFinishEntrySpy = vi.fn();
+        const model = new SylphModel(httpRootURL, wsRootURL);
+        const entryChrisMarshallScorpionA1234 = new SynchronousEntry(
+            new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
+            new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
+            new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
+            new DirectRace({...raceScorpionAHAL, chequeredFlagFinish: true}, {version: '"0"'}, model),
+            new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+            new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
+        );
+        const raceEntryView = render(<RaceEntryView entry={entryChrisMarshallScorpionA1234} onFinishEntry={onFinishEntrySpy} />).container.firstChild;
+        
+        fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
+        expect(screen.queryByText('Edit Lap')).not.toBeInTheDocument();
+    });
+});
 describe('when edit lap time is selected from context menu', () => {
     describe('when a lap has been recorded for the entry', () => {
         it('accepts a new lap time input in the last field of the row', async () => {
@@ -435,7 +453,7 @@ describe('when edit lap time is selected from context menu', () => {
                 new DirectRace(raceScorpionAHAL, {version: '"0"'}, model),
                 new Collection([
                     new Lap({number: 1, time: 'PT0M06S'}, {version: '"0"'}, model)
-                ], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
+                ], {size: 20, totalElements: 1, totalPages: 0,number: 0}),
                 new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
             );
             const raceEntryView = render(<RaceEntryView entry={entry} />).container.firstChild;
@@ -447,27 +465,6 @@ describe('when edit lap time is selected from context menu', () => {
                 await user.type(lapEntryCellInput, '00:15');
             });
             expect(lapEntryCellInput).toHaveValue('00:15');
-        });
-    });
-    describe('when a lap has not been recorded for the entry', () => {
-        it('does not enter edit mode and accepts a lap time via left click', async () => {
-            const user = userEvent.setup({advanceTimers: vi.advanceTimersByTime});
-            vi.setSystemTime(new Date('2021-10-14T10:45:00Z'));
-            const addLapCallback = vi.fn();
-            const model = new SylphModel(httpRootURL, wsRootURL);
-            const entry = new SynchronousEntry(
-                new Entry(entryChrisMarshall1234ScorpionAHAL, {version: '"0"', model}), 
-                new SynchronousDinghy(new Dinghy(dinghy1234HAL, {version: '"0"'}, model), new DinghyClass(dinghyClassScorpionHAL, {version: '"0"'}, model)),
-                new Competitor(competitorChrisMarshallHAL, {version: '"0"'}, model),
-                new DirectRace(raceScorpionAHAL, {version: '"0"'}, model),
-                new Collection([], {size: 20, totalElements: 0, totalPages: 0,number: 0}),
-                new SignedUp(signedUpChrisMarshallDinghy1234ScorpionAHAL, {version: '"0"'}, model)
-            );
-            const raceEntryView = render(<RaceEntryView entry={entry} addLap={addLapCallback} />).container.firstChild;
-            fireEvent.contextMenu(raceEntryView, { clientX: 100, clientY: 50 });
-	        await user.click(screen.getByText('Edit Lap'));
-            await user.click(raceEntryView.firstChild.firstChild);
-            expect(addLapCallback).toBeCalledWith(entry);
         });
     });
 });
