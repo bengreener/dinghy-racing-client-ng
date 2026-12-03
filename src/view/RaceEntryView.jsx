@@ -379,7 +379,7 @@ function RaceEntryView({entry, addLap, removeLap, updateLap, setScoringAbbreviat
             </div>
             {showContextMenu && (entry.scoringAbbreviation == '') && <ContextMenu className='context-menu' x={contextMenuCoords.x} y={contextMenuCoords.y} onClose={handleCloseContextMenu} >
                         <li className='context-menu-item' onClick={handleEditLapClick} >Edit Lap</li>
-                        {onFinishEntry && (!(entry.earlyFinish || entry.finishedRace)) && <li className='context-menu-item' onClick={handleFinishEntryClick} >Set as Finished</li>}
+                        {onFinishEntry && (!(entry.earlyFinish || entry.finishedRace || entry.laps.totalElements < 1)) && <li className='context-menu-item' onClick={handleFinishEntryClick} >Set as Finished</li>}
                         {onUnfinishEntry && (entry.earlyFinish) && <li className='context-menu-item' onClick={handleUnfinishEntryClick} >Unfinish Entry</li>}
                     </ContextMenu>}
         </div>
